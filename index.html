@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D RC梁 4点曲げ試験シミュレータ (WebAssembly + Three.js)</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <header class="app-header">
+          <h1>3D RC梁 4点曲げ試験シミュレータ</h1>
+          <p class="subtitle">WebAssembly Non-Linear 3D-FEM &amp; Discrete Crack</p>
+        </header>
+
+        <section class="panel">
+          <div class="panel-title">1. 試験体プリセット（配筋・破壊モード比較）</div>
+          <div id="preset-grid" class="preset-grid"></div>
+          <div class="spec-card">
+            <div id="spec-title" class="spec-title"></div>
+            <div id="spec-meta" class="spec-meta"></div>
+            <p id="spec-desc" class="spec-desc"></p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">2. 載荷コントロール（変位制御・3等分2点載荷）</div>
+          <div class="action-row">
+            <button id="btn-auto-load" class="btn primary">▶ 自動載荷</button>
+            <button id="btn-step-once" class="btn">⏭ +1ステップ</button>
+            <button id="btn-reset" class="btn danger-outline">↺ リセット</button>
+          </div>
+          <div id="status-badge" class="status-badge tone-ok">準備中...</div>
+          <div class="readout-grid">
+            <div class="readout-box">
+              <span class="lbl">総荷重 P</span>
+              <span id="readout-load" class="val">0.00 kN</span>
+            </div>
+            <div class="readout-box">
+              <span class="lbl">中央たわみ δ</span>
+              <span id="readout-disp" class="val">0.00 mm</span>
+            </div>
+          </div>
+          <div id="readout-events" class="chip-row"></div>
+          <div id="readout-mechanics" class="mech-row"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">3. 可視化・コンター設定</div>
+          <div class="field-grid">
+            <button id="btn-field-s1" class="btn sm active">σ1 (引張)</button>
+            <button id="btn-field-s3" class="btn sm">σ3 (圧縮)</button>
+            <button id="btn-field-peeq" class="btn sm">鉄筋 PEEQ</button>
+            <button id="btn-field-dt" class="btn sm">損傷度 Dt</button>
+          </div>
+          <div class="toggle-row">
+            <button id="btn-toggle-contour" class="btn sm active">コンター: ON</button>
+            <button id="btn-toggle-cracks" class="btn sm active">ひび割れ: ON</button>
+          </div>
+          <div class="slider-row">
+            <label for="slider-alpha">不透過率 (X-Ray)</label>
+            <input id="slider-alpha" type="range" min="0.10" max="1.00" step="0.02" value="0.82" />
+            <span id="val-alpha">82%</span>
+          </div>
+          <div class="slider-row">
+            <label for="slider-scale">変形表示倍率</label>
+            <input id="slider-scale" type="range" min="1.0" max="15.0" step="0.5" value="6.0" />
+            <span id="val-scale">6.0×</span>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-header-row">
+            <span class="panel-title">4. 荷重–変位曲線 (P–δ)</span>
+            <div class="chart-btns">
+              <button id="btn-clear-chart" class="btn xs">グラフ消去</button>
+              <button id="btn-export-csv" class="btn xs">CSV出力</button>
+            </div>
+          </div>
+          <canvas id="pd-chart"></canvas>
+        </section>
+
+        <footer class="sidebar-footer">
+          <div>© 2026 FEM RC Beam Web Simulator</div>
+          <div>Architectural Mathematics Lab., Kindai Univ.</div>
+          <div class="disclaimer">※商用利用は禁止しております。</div>
+        </footer>
+      </aside>
+
+      <main class="viewport-wrap">
+        <div id="viewport"></div>
+
+        <div class="camera-toolbar">
+          <button class="cam-btn" data-cam="iso">斜め</button>
+          <button class="cam-btn" data-cam="front">正面</button>
+          <button class="cam-btn" data-cam="bottom">下面</button>
+          <button class="cam-btn" data-cam="closeup">拡大</button>
+          <button class="cam-btn accent" data-cam="xray">鉄筋透視</button>
+        </div>
+
+        <div class="colorbar-card">
+          <div id="colorbar-label" class="cb-title">最大主応力 σ1（引張）</div>
+          <div class="cb-bar"></div>
+          <div class="cb-ticks">
+            <span>0</span>
+            <span id="colorbar-max">2.91 MPa</span>
+          </div>
+        </div>
+
+        <div id="viewport-overlay" class="viewport-overlay">
+          <div class="spinner"></div>
+          <pre id="overlay-text">初期化中...</pre>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
