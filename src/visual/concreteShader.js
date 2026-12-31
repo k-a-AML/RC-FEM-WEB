@@ -227,6 +227,14 @@ void main() {
       vec4 row0 = texelFetch(uCrackTex, ivec2(i, 0), 0);
       vec4 row1 = texelFetch(uCrackTex, ivec2(i, 1), 0);
 
+      // [2026-12-31] 追加: 線分AABBによる早期カリング（描画結果は完全同一のまま距離計算を削減）
+      float maxSegW = max(row0.w, row1.w) * localGapScale;
+      vec3 segMin = min(row0.xyz, row1.xyz) - vec3(maxSegW);
+      vec3 segMax = max(row0.xyz, row1.xyz) + vec3(maxSegW);
+      if (any(lessThan(crackSamplePos, segMin)) || any(greaterThan(crackSamplePos, segMax))) {
+        continue;
+      }
+
       vec3 pa = crackSamplePos - row0.xyz;
       vec3 ba = row1.xyz - row0.xyz;
       float baLenSq = max(1e-6, dot(ba, ba));

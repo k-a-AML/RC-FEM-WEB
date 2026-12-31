@@ -259,6 +259,8 @@ export class SceneManager {
     if (opts.xRayAlpha !== undefined) {
       u.uXRayAlpha.value = opts.xRayAlpha;
       this.concreteMat.depthWrite = opts.xRayAlpha > 0.65;
+      // [2026-12-31] 追加: X-Ray透過時はFrontSideへ切替えて背面二重加算による白濁を軽減（不透明時はDoubleSide維持）
+      this.concreteMat.side = opts.xRayAlpha > 0.65 ? THREE.DoubleSide : THREE.FrontSide;
     }
   }
 
