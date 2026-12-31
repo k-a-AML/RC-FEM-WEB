@@ -23,7 +23,8 @@ function extractFramePayload(includeTopology) {
   const rebarPositions = copyFloatSlice(wasm._GetRebarPositionsPtr(), rebarVertCount * 3);
   const rebarColors = copyFloatSlice(wasm._GetRebarColorsPtr(), rebarVertCount * 3);
   const crackTexData = copyFloatSlice(wasm._GetCrackTextureDataPtr(), maxCrackSegs * 2 * 4);
-  const telemetry = copyFloatSlice(wasm._GetTelemetryPtr(), 32);
+  // [2026-12-31] 修正: 収束診断テレメトリ拡張 (32 -> 36 floats)
+  const telemetry = copyFloatSlice(wasm._GetTelemetryPtr(), 36);
 
   const transferables = [
     concretePositions.buffer,
